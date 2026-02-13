@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doc Beller Gonna Make Ya' Brain Weller!</title>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Orbitron:wght@400;700;900&family=Pacifico&family=Press+Start+2P&family=Righteous&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-pink: #ff2d95;
+    --hot-magenta: #ff00ff;
+    --cyber-cyan: #00ffff;
+    --laser-purple: #b026ff;
+    --sunset-orange: #ff6b35;
+    --palm-green: #00ff88;
+    --chrome-yellow: #ffe600;
+    --deep-violet: #1a0030;
+    --midnight-blue: #0a001a;
+    --grid-color: rgba(0, 255, 255, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--midnight-blue);
+    color: white;
+    overflow-x: hidden;
+  }
+
+  /* ====== SCROLLBAR ====== */
+  ::-webkit-scrollbar { width: 12px; }
+  ::-webkit-scrollbar-track { background: var(--deep-violet); }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(var(--neon-pink), var(--cyber-cyan), var(--hot-magenta));
+    border-radius: 6px;
+  }
+
+  /*
+   * ====== KEYFRAMES ======
+   * PERF RULE: Only animate transform & opacity (GPU-composited).
+   */
+
+  /* Glitch animations removed for performance */
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-12px) rotate(1.5deg); }
+    75% { transform: translateY(8px) rotate(-1.5deg); }
+  }
+
+  @keyframes gridScroll {
+    0% { transform: perspective(400px) rotateX(55deg) translateY(0); }
+    100% { transform: perspective(400px) rotateX(55deg) translateY(50px); }
+  }
+
+  @keyframes sunPulse {
+    0%, 100% { transform: translate(-50%, 0) scale(1); }
+    50% { transform: translate(-50%, 0) scale(1.05); }
+  }
+
+  @keyframes palmSway {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+  }
+
+  @keyframes slideInLeft {
+    from { transform: translateX(-80px) rotate(-3deg); opacity: 0; }
+    to { transform: translateX(0) rotate(0deg); opacity: 1; }
+  }
+
+  @keyframes slideInRight {
+    from { transform: translateX(80px) rotate(3deg); opacity: 0; }
+    to { transform: translateX(0) rotate(0deg); opacity: 1; }
+  }
+
+  @keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  @keyframes wobble {
+    0%, 100% { transform: rotate(-3deg) scale(1); }
+    25% { transform: rotate(3deg) scale(1.02); }
+    50% { transform: rotate(-2deg) scale(0.98); }
+    75% { transform: rotate(2deg) scale(1.01); }
+  }
+
+  @keyframes iconFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes gradientPan {
+    0% { transform: translateX(-33.33%); }
+    100% { transform: translateX(0); }
+  }
+
+  @keyframes borderGlow {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes sparkleOut {
+    0% { transform: scale(0) rotate(0deg); opacity: 1; }
+    100% { transform: scale(1.2) rotate(180deg); opacity: 0; }
+  }
+
+  @keyframes ctaPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+
+  /* ====== HERO SECTION ====== */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: linear-gradient(180deg,
+      #0a001a 0%, #1a0040 20%, #3d0066 35%,
+      #ff2d95 55%, #ff6b35 70%, #ffe600 85%, #ff6b35 100%
+    );
+  }
+
+  /*
+   * PERF FIX #1: Scanlines are hero-only, NOT a full-page position:fixed overlay.
+   * The original body::after at z-index:9999 forced the browser to re-composite
+   * the ENTIRE page on every single frame — the single biggest perf killer.
+   */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0, 0, 0, 0.07) 2px, rgba(0, 0, 0, 0.07) 4px
+    );
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /*
+   * PERF FIX #2: Sun — removed animated filter:brightness().
+   * Filter animations are extremely expensive. Transform-only now.
+   */
+  .sun {
+    position: absolute;
+    bottom: 25%;
+    left: 50%;
+    transform: translate(-50%, 0);
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffe600 0%, #ff6b35 30%, #ff2d95 70%, #b026ff 100%);
+    animation: sunPulse 4s ease-in-out infinite;
+    will-change: transform;
+    z-index: 1;
+  }
+
+  .sun::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 12px,
+      rgba(10, 0, 26, 0.6) 12px, rgba(10, 0, 26, 0.6) 16px
+    );
+    mask-image: linear-gradient(to top, black 0%, transparent 50%);
+    -webkit-mask-image: linear-gradient(to top, black 0%, transparent 50%);
+  }
+
+  /*
+   * PERF FIX #3: Grid floor — animate transform instead of background-position.
+   * background-position changes can't be GPU-composited.
+   */
+  .grid-floor {
+    position: absolute;
+    bottom: 0;
+    left: -50%;
+    width: 200%;
+    height: 45%;
+    background:
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px) 0 0 / 60px 60px,
+      linear-gradient(0deg, var(--grid-color) 1px, transparent 1px) 0 0 / 60px 60px;
+    transform-origin: center top;
+    animation: gridScroll 2s linear infinite;
+    will-change: transform;
+    z-index: 2;
+  }
+
+  .palm {
+    position: absolute;
+    bottom: 15%;
+    z-index: 3;
+    font-size: 180px;
+    filter: brightness(0) saturate(0);
+    opacity: 0.25;
+    will-change: transform;
+  }
+  .palm-left {
+    left: 5%;
+    transform: scaleX(-1);
+    animation: palmSway 6s ease-in-out infinite;
+  }
+  .palm-right {
+    right: 5%;
+    animation: palmSway 6s ease-in-out infinite reverse;
+  }
+
+  /*
+   * PERF FIX #4: Stars — reduced from 80→35 elements,
+   * opacity-only animation (no transform), created via DocumentFragment.
+   */
+  .stars {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 45%;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite;
+    animation-delay: var(--delay);
+    will-change: opacity;
+  }
+  .star--big {
+    width: 4px;
+    height: 4px;
+    box-shadow: 0 0 6px 1px rgba(255,255,255,0.5);
+  }
+
+  /* ====== TITLE ====== */
+  .title-container {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 0 20px;
+  }
+
+  /*
+   * PERF FIX #5: Title glow — static text-shadow instead of animated neonPulse.
+   * Animating text-shadow with 4 layers on a huge title = constant repaints.
+   * The static glow is still gorgeous. Glitch effect provides the motion.
+   */
+  .title-main {
+    font-family: 'Monoton', cursive;
+    font-size: clamp(2rem, 6vw, 5.5rem);
+    line-height: 1.1;
+    color: var(--cyber-cyan);
+    text-shadow:
+      0 0 10px var(--neon-pink),
+      0 0 20px var(--neon-pink),
+      0 0 40px var(--hot-magenta),
+      0 0 80px var(--hot-magenta);
+    letter-spacing: 2px;
+  }
+
+  .subtitle {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(1.2rem, 3vw, 2.5rem);
+    color: var(--chrome-yellow);
+    margin-top: 20px;
+    text-shadow: 3px 3px 0 var(--hot-magenta), -2px -2px 0 var(--cyber-cyan);
+    animation: wobble 5s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .cred-line {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(0.55rem, 1.2vw, 0.85rem);
+    color: var(--neon-pink);
+    margin-top: 30px;
+    animation: blink 1.2s step-end infinite;
+    letter-spacing: 1px;
+  }
+
+  /* ====== MARQUEE ====== */
+  /*
+   * PERF FIX #7: Marquee rainbow — the gradient pan is done via
+   * translateX on a ::before pseudo (GPU-composited transform),
+   * instead of animating background-position on the element itself.
+   */
+  .marquee-strip {
+    position: relative;
+    overflow: hidden;
+    padding: 14px 0;
+    z-index: 20;
+    background: linear-gradient(90deg,
+      var(--neon-pink), var(--sunset-orange), var(--chrome-yellow),
+      var(--palm-green), var(--cyber-cyan), var(--laser-purple), var(--neon-pink)
+    );
+    border-top: 3px solid var(--cyber-cyan);
+    border-bottom: 3px solid var(--hot-magenta);
+  }
+
+  .marquee-strip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 300%;
+    background: linear-gradient(90deg,
+      var(--neon-pink), var(--sunset-orange), var(--chrome-yellow),
+      var(--palm-green), var(--cyber-cyan), var(--laser-purple),
+      var(--neon-pink), var(--sunset-orange), var(--chrome-yellow),
+      var(--palm-green), var(--cyber-cyan), var(--laser-purple),
+      var(--neon-pink)
+    );
+    animation: gradientPan 4s linear infinite;
+    will-change: transform;
+  }
+
+  .marquee-inner {
+    display: flex;
+    white-space: nowrap;
+    animation: marqueeScroll 15s linear infinite;
+    will-change: transform;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--midnight-blue);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .marquee-inner span {
+    padding: 0 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .marquee-inner span::after {
+    content: '🧠';
+    font-size: 1.3rem;
+  }
+
+  /* ====== SERVICES SECTION ====== */
+  .services-section {
+    position: relative;
+    padding: 80px 20px;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(176, 38, 255, 0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 30%, rgba(255, 45, 149, 0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+      var(--deep-violet);
+  }
+
+  .services-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(0deg, rgba(255, 0, 255, 0.03) 1px, transparent 1px) 0 0 / 40px 40px;
+    pointer-events: none;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: clamp(1.8rem, 4vw, 3.5rem);
+    text-align: center;
+    margin-bottom: 60px;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, var(--cyber-cyan), var(--hot-magenta), var(--chrome-yellow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 35px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  /*
+   * PERF FIX #8: Cards — removed rainbowBorder (animated border-color = paint every frame).
+   * Replaced with static neon border + pulsing glow pseudo-element (opacity only = GPU).
+   * Removed chromaShift filter animation from corner accent.
+   * Cards now have ONE animation: float (transform only).
+   */
+  .service-card {
+    position: relative;
+    background: linear-gradient(135deg, rgba(26, 0, 48, 0.9), rgba(61, 0, 102, 0.8));
+    border: 2px solid var(--neon-pink);
+    padding: 35px 28px 30px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    overflow: hidden;
+    will-change: transform;
+    box-shadow:
+      0 0 15px rgba(255, 45, 149, 0.3),
+      inset 0 0 15px rgba(0, 255, 255, 0.05);
+  }
+
+  /* Pulsing glow halo — opacity-only animation (GPU-composited) */
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(135deg, var(--cyber-cyan), var(--hot-magenta), var(--chrome-yellow), var(--palm-green), var(--cyber-cyan));
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    z-index: -1;
+    animation: borderGlow 3s ease-in-out infinite;
+    will-change: opacity;
+  }
+
+  .service-card:nth-child(2)::before { animation-delay: 0.5s; }
+  .service-card:nth-child(3)::before { animation-delay: 1s; }
+  .service-card:nth-child(4)::before { animation-delay: 1.5s; }
+  .service-card:nth-child(5)::before { animation-delay: 2s; }
+  .service-card:nth-child(6)::before { animation-delay: 2.5s; }
+
+  /* Corner accent — static, removed filter:hue-rotate animation */
+  .service-card::after {
+    content: '';
+    position: absolute;
+    top: -2px; right: -2px;
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--cyber-cyan) 50%, transparent 50%);
+  }
+
+  .service-card:hover {
+    transform: scale(1.05) rotate(-1deg);
+    box-shadow:
+      0 0 20px var(--neon-pink),
+      0 0 40px var(--hot-magenta),
+      0 0 60px var(--laser-purple),
+      inset 0 0 30px rgba(0, 255, 255, 0.1);
+  }
+
+  /*
+   * PERF FIX #9: Icons — removed filter:drop-shadow() (very expensive,
+   * especially when the element is also being transformed by iconFloat).
+   * Replaced with a radial-gradient glow wrapper (static, painted once).
+   */
+  .service-icon {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 20px;
+    display: block;
+    animation: iconFloat 3s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .service-icon-glow {
+    display: flex;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,255,255,0.12) 0%, transparent 70%);
+    padding: 8px;
+  }
+
+  .service-card:nth-child(2) .service-icon { animation-delay: 0.5s; }
+  .service-card:nth-child(3) .service-icon { animation-delay: 1s; }
+  .service-card:nth-child(4) .service-icon { animation-delay: 1.5s; }
+  .service-card:nth-child(5) .service-icon { animation-delay: 2s; }
+  .service-card:nth-child(6) .service-icon { animation-delay: 2.5s; }
+
+  .service-name {
+    font-family: 'Righteous', cursive;
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 12px;
+    color: var(--cyber-cyan);
+    text-shadow: 0 0 10px var(--cyber-cyan), 2px 2px 0 var(--hot-magenta);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .service-desc {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    text-align: center;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.85);
+    letter-spacing: 0.5px;
+  }
+
+  .service-tag {
+    display: block;
+    margin-top: 16px;
+    text-align: center;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.55rem;
+    color: var(--chrome-yellow);
+    text-shadow: 0 0 6px var(--chrome-yellow);
+    animation: blink 2s step-end infinite;
+  }
+
+  /* ====== CTA SECTION ====== */
+  .cta-section {
+    position: relative;
+    padding: 80px 20px;
+    text-align: center;
+    background: linear-gradient(180deg, var(--deep-violet), #0d0025, var(--midnight-blue));
+    overflow: hidden;
+  }
+
+  /* Static diagonal texture — removed bgShift background-position animation */
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 30px,
+      rgba(255, 0, 255, 0.02) 30px, rgba(255, 0, 255, 0.02) 60px
+    );
+    pointer-events: none;
+  }
+
+  .cta-heading {
+    font-family: 'Monoton', cursive;
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    color: var(--hot-magenta);
+    text-shadow: 0 0 20px var(--hot-magenta), 0 0 40px var(--neon-pink);
+    margin-bottom: 30px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-button {
+    display: inline-block;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 1.3rem;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    padding: 20px 50px;
+    color: var(--midnight-blue);
+    background: linear-gradient(90deg, var(--cyber-cyan), var(--palm-green), var(--chrome-yellow), var(--neon-pink));
+    border: none;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    text-decoration: none;
+    clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px), 0 15px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: ctaPulse 3s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .cta-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 30px var(--cyber-cyan), 0 0 60px var(--hot-magenta);
+  }
+
+  .cta-subtext {
+    font-family: 'Pacifico', cursive;
+    font-size: 1.1rem;
+    color: var(--laser-purple);
+    margin-top: 25px;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 0 10px var(--laser-purple);
+  }
+
+  /* ====== FOOTER ====== */
+  .footer {
+    background: var(--midnight-blue);
+    border-top: 3px solid;
+    border-image: linear-gradient(90deg, var(--neon-pink), var(--cyber-cyan), var(--hot-magenta)) 1;
+    padding: 30px 20px;
+    text-align: center;
+  }
+
+  .footer-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.5);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .footer-disclaimer {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.5rem;
+    color: var(--neon-pink);
+    margin-top: 12px;
+    opacity: 0.7;
+  }
+
+  .footer-flamingos {
+    font-size: 2rem;
+    margin-top: 10px;
+    animation: wobble 4s ease-in-out infinite;
+    display: inline-block;
+    will-change: transform;
+  }
+
+  /*
+   * PERF FIX #10: Sparkles — pre-created pool of 8 elements, recycled.
+   * The original created + destroyed DOM nodes on every mousemove,
+   * causing layout recalculation each time. Now: zero DOM churn.
+   */
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 10000;
+    opacity: 0;
+    will-change: transform, opacity;
+    font-size: 14px;
+    text-shadow: 0 0 8px currentColor;
+  }
+  .sparkle.active {
+    animation: sparkleOut 0.5s ease-out forwards;
+  }
+
+  /* PERF FIX #11: Removed 4x position:fixed floating emoji decorations.
+   * Fixed-position elements create compositor layers that must be
+   * updated on every scroll event. Low visual impact, high cost. */
+
+  /* ====== RESPONSIVE ====== */
+  @media (max-width: 768px) {
+    .services-grid {
+      grid-template-columns: 1fr;
+      max-width: 420px;
+    }
+    .palm { font-size: 100px; }
+    .sun { width: 200px; height: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======= HERO ======= -->
+<section class="hero">
+  <div class="stars" id="stars"></div>
+  <div class="sun"></div>
+  <div class="grid-floor"></div>
+  <div class="palm palm-left">🌴</div>
+  <div class="palm palm-right">🌴</div>
+
+  <div class="title-container">
+    <h1 class="title-main">Doc Beller Gonna Make Ya' Brain Weller!</h1>
+    <p class="subtitle">✦ Premium Psychiatric Services ✦</p>
+    <p class="cred-line">▸ PRESS START TO HEAL ◂</p>
+  </div>
+</section>
+
+<!-- ======= MARQUEE ======= -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span>Now Accepting Patients</span>
+    <span>Your Mind Deserves Miami Vice Treatment</span>
+    <span>Synth-Powered Brain Care</span>
+    <span>Neon Diagnostics Available</span>
+    <span>Now Accepting Patients</span>
+    <span>Your Mind Deserves Miami Vice Treatment</span>
+    <span>Synth-Powered Brain Care</span>
+    <span>Neon Diagnostics Available</span>
+  </div>
+</div>
+
+<!-- ======= SERVICES ======= -->
+<section class="services-section">
+  <h2 class="section-title">⚡ Our Services ⚡</h2>
+  <div class="services-grid">
+
+    <!-- 1. Diagnostic Assessments -->
+    <div class="service-card">
+      <div class="service-icon-glow">
+        <svg class="service-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#00ffff"/><stop offset="50%" style="stop-color:#ff00ff"/><stop offset="100%" style="stop-color:#ff2d95"/>
+          </linearGradient></defs>
+          <path d="M30 55 C30 35, 38 20, 50 20 C55 20, 58 25, 58 25 C58 25, 62 20, 68 22 C78 26, 78 40, 72 50 C68 56, 60 60, 50 62 C40 64, 30 62, 30 55Z" fill="none" stroke="url(#g1)" stroke-width="2.5"/>
+          <path d="M50 20 L50 62" stroke="url(#g1)" stroke-width="1.5" opacity="0.5"/>
+          <path d="M38 30 C42 34, 46 33, 50 30" stroke="url(#g1)" stroke-width="1.5" fill="none"/>
+          <path d="M50 30 C54 34, 60 33, 65 28" stroke="url(#g1)" stroke-width="1.5" fill="none"/>
+          <path d="M35 42 C40 46, 46 44, 50 42" stroke="url(#g1)" stroke-width="1.5" fill="none"/>
+          <path d="M50 42 C54 46, 62 44, 68 40" stroke="url(#g1)" stroke-width="1.5" fill="none"/>
+          <circle cx="72" cy="62" r="14" fill="none" stroke="#ffe600" stroke-width="2.5"/>
+          <line x1="82" y1="72" x2="92" y2="82" stroke="#ffe600" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="72" cy="62" r="10" fill="rgba(255,230,0,0.08)"/>
+          <text x="66" y="60" font-size="8" fill="#ffe600">✦</text>
+        </svg>
+      </div>
+      <h3 class="service-name">Diagnostic Assessments</h3>
+      <p class="service-desc">Full-spectrum cerebral diagnostics — we scan every synapse and decode every vibe. State-of-the-art evaluations for the modern mind.</p>
+      <span class="service-tag">⬥ SCAN INITIATED ⬥</span>
+    </div>
+
+    <!-- 2. Psychometric Testing -->
+    <div class="service-card">
+      <div class="service-icon-glow">
+        <svg class="service-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#ff2d95"/><stop offset="50%" style="stop-color:#ffe600"/><stop offset="100%" style="stop-color:#00ff88"/>
+          </linearGradient></defs>
+          <rect x="15" y="15" width="55" height="65" rx="3" fill="none" stroke="url(#g2)" stroke-width="2.5"/>
+          <rect x="22" y="52" width="8" height="20" fill="#ff2d95" opacity="0.8" rx="1"/>
+          <rect x="34" y="38" width="8" height="34" fill="#ffe600" opacity="0.8" rx="1"/>
+          <rect x="46" y="28" width="8" height="44" fill="#00ffff" opacity="0.8" rx="1"/>
+          <rect x="58" y="44" width="8" height="28" fill="#ff00ff" opacity="0.8" rx="1"/>
+          <g transform="rotate(-30, 82, 30)">
+            <rect x="77" y="12" width="8" height="40" fill="url(#g2)" rx="1"/>
+            <polygon points="77,52 81,60 85,52" fill="#ffe600"/>
+            <rect x="77" y="12" width="8" height="6" fill="#ff2d95" rx="1"/>
+          </g>
+          <text x="20" y="24" font-size="8" fill="#00ff88">✓</text>
+          <text x="35" y="24" font-size="8" fill="#00ff88">✓</text>
+          <text x="50" y="24" font-size="8" fill="#00ff88">✓</text>
+        </svg>
+      </div>
+      <h3 class="service-name">Psychometric Testing</h3>
+      <p class="service-desc">Quantify your consciousness with laser precision. Our radical tests measure every facet of your psychological profile.</p>
+      <span class="service-tag">⬥ METRICS LOCKED ⬥</span>
+    </div>
+
+    <!-- 3. Record Review -->
+    <div class="service-card">
+      <div class="service-icon-glow">
+        <svg class="service-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#00ffff"/><stop offset="50%" style="stop-color:#b026ff"/><stop offset="100%" style="stop-color:#ff6b35"/>
+          </linearGradient></defs>
+          <path d="M15 30 L15 78 L85 78 L85 30 L50 30 L45 22 L15 22 Z" fill="none" stroke="url(#g3)" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M15 30 L85 30" stroke="url(#g3)" stroke-width="2"/>
+          <rect x="28" y="40" width="30" height="28" rx="2" fill="none" stroke="#00ffff" stroke-width="1.5" opacity="0.6"/>
+          <line x1="33" y1="47" x2="53" y2="47" stroke="#00ffff" stroke-width="1" opacity="0.4"/>
+          <line x1="33" y1="52" x2="53" y2="52" stroke="#00ffff" stroke-width="1" opacity="0.4"/>
+          <line x1="33" y1="57" x2="48" y2="57" stroke="#00ffff" stroke-width="1" opacity="0.4"/>
+          <circle cx="66" cy="55" r="12" fill="rgba(176,38,255,0.1)" stroke="#ff6b35" stroke-width="2"/>
+          <line x1="74" y1="63" x2="82" y2="71" stroke="#ff6b35" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="66" cy="54" rx="6" ry="4" fill="none" stroke="#ffe600" stroke-width="1.5"/>
+          <circle cx="66" cy="54" r="2" fill="#ffe600"/>
+        </svg>
+      </div>
+      <h3 class="service-name">Record Review</h3>
+      <p class="service-desc">Deep-dive into your medical archives with the intensity of a neon sunset. Every chart, every note, every timestamp — examined.</p>
+      <span class="service-tag">⬥ FILES ACCESSED ⬥</span>
+    </div>
+
+    <!-- 4. Independent Medical Examinations -->
+    <div class="service-card">
+      <div class="service-icon-glow">
+        <svg class="service-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#ff00ff"/><stop offset="50%" style="stop-color:#00ffff"/><stop offset="100%" style="stop-color:#ffe600"/>
+          </linearGradient></defs>
+          <path d="M50 12 L80 26 L80 55 C80 70, 65 82, 50 88 C35 82, 20 70, 20 55 L20 26 Z" fill="none" stroke="url(#g4)" stroke-width="2.5"/>
+          <rect x="44" y="34" width="12" height="30" rx="2" fill="url(#g4)"/>
+          <rect x="35" y="43" width="30" height="12" rx="2" fill="url(#g4)"/>
+          <circle cx="50" cy="50" r="22" fill="none" stroke="#ff00ff" stroke-width="1" opacity="0.3" stroke-dasharray="4 4">
+            <animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="20s" repeatCount="indefinite"/>
+          </circle>
+          <text x="25" y="25" font-size="7" fill="#ffe600">★</text>
+          <text x="70" y="25" font-size="7" fill="#ffe600">★</text>
+        </svg>
+      </div>
+      <h3 class="service-name">Independent Medical Examinations</h3>
+      <p class="service-desc">Objective, unbiased, and dripping with professional integrity. An impartial evaluation hotter than a Miami sunset.</p>
+      <span class="service-tag">⬥ VERDICT: RADICAL ⬥</span>
+    </div>
+
+    <!-- 5. Psychoeducation -->
+    <div class="service-card">
+      <div class="service-icon-glow">
+        <svg class="service-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g5" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#ffe600"/><stop offset="50%" style="stop-color:#ff2d95"/><stop offset="100%" style="stop-color:#b026ff"/>
+          </linearGradient></defs>
+          <path d="M50 25 L50 78" stroke="url(#g5)" stroke-width="2"/>
+          <path d="M50 25 C45 22, 25 20, 15 25 L15 75 C25 70, 45 72, 50 78" fill="none" stroke="url(#g5)" stroke-width="2.5"/>
+          <path d="M50 25 C55 22, 75 20, 85 25 L85 75 C75 70, 55 72, 50 78" fill="none" stroke="url(#g5)" stroke-width="2.5"/>
+          <line x1="22" y1="35" x2="44" y2="37" stroke="#ffe600" stroke-width="1" opacity="0.5"/>
+          <line x1="22" y1="42" x2="44" y2="44" stroke="#ffe600" stroke-width="1" opacity="0.5"/>
+          <line x1="22" y1="49" x2="44" y2="51" stroke="#ffe600" stroke-width="1" opacity="0.5"/>
+          <line x1="56" y1="37" x2="78" y2="35" stroke="#ff2d95" stroke-width="1" opacity="0.5"/>
+          <line x1="56" y1="44" x2="78" y2="42" stroke="#ff2d95" stroke-width="1" opacity="0.5"/>
+          <line x1="56" y1="51" x2="78" y2="49" stroke="#ff2d95" stroke-width="1" opacity="0.5"/>
+          <path d="M42 14 C42 8, 50 5, 50 5 C50 5, 58 8, 58 14 C58 18, 54 20, 50 20 C46 20, 42 18, 42 14Z" fill="none" stroke="#00ffff" stroke-width="1.5"/>
+          <line x1="50" y1="3" x2="50" y2="0" stroke="#ffe600" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="40" y1="6" x2="37" y2="3" stroke="#ffe600" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="60" y1="6" x2="63" y2="3" stroke="#ffe600" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3 class="service-name">Psychoeducation</h3>
+      <p class="service-desc">Level up your mental health knowledge, totally tubular style. Understanding your brain has never been this bodacious.</p>
+      <span class="service-tag">⬥ KNOWLEDGE +99 ⬥</span>
+    </div>
+
+    <!-- 6. Professional Consultation -->
+    <div class="service-card">
+      <div class="service-icon-glow">
+        <svg class="service-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g6" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#00ff88"/><stop offset="50%" style="stop-color:#00ffff"/><stop offset="100%" style="stop-color:#ff00ff"/>
+          </linearGradient></defs>
+          <path d="M15 25 L60 25 C63 25, 65 27, 65 30 L65 52 C65 55, 63 57, 60 57 L30 57 L20 67 L22 57 L18 57 C15 57, 13 55, 13 52 L13 30 C13 27, 15 25, 18 25Z" fill="none" stroke="url(#g6)" stroke-width="2.5"/>
+          <path d="M40 35 L82 35 C85 35, 87 37, 87 40 L87 62 C87 65, 85 67, 82 67 L78 67 L80 77 L70 67 L42 67 C39 67, 37 65, 37 62 L37 40 C37 37, 39 35, 42 35Z" fill="none" stroke="#ff00ff" stroke-width="2" opacity="0.7"/>
+          <circle cx="28" cy="42" r="3" fill="#00ffff" opacity="0.7"/>
+          <circle cx="39" cy="42" r="3" fill="#00ff88" opacity="0.7"/>
+          <circle cx="50" cy="42" r="3" fill="#ffe600" opacity="0.7"/>
+          <circle cx="55" cy="52" r="2.5" fill="#ff00ff" opacity="0.5"/>
+          <circle cx="64" cy="52" r="2.5" fill="#ff2d95" opacity="0.5"/>
+          <circle cx="73" cy="52" r="2.5" fill="#b026ff" opacity="0.5"/>
+          <text x="56" y="82" font-size="7" fill="#00ff88" opacity="0.6">🤝</text>
+        </svg>
+      </div>
+      <h3 class="service-name">Professional Consultation</h3>
+      <p class="service-desc">Expert-to-expert brain talk. Collaborate with Doc Beller on cases, strategies, and neural enigmas of the highest order.</p>
+      <span class="service-tag">⬥ LINKED IN ⬥</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======= CTA ======= -->
+<section class="cta-section">
+  <h2 class="cta-heading">Ready to Get Your Brain Weller?</h2>
+  <a href="#" class="cta-button">Book Your Consultation</a>
+  <p class="cta-subtext">🦩 Your neurons will thank you 🦩</p>
+</section>
+
+<!-- ======= FOOTER ======= -->
+<footer class="footer">
+  <p class="footer-text">© 2026 Doc Beller Brain Wellness Institute — All Vibes Reserved</p>
+  <p class="footer-disclaimer">⚠ This website is for entertainment purposes only ⚠</p>
+  <div class="footer-flamingos">🦩🌴🧠🌴🦩</div>
+</footer>
+
+<script>
+  // Stars — reduced count, built via DocumentFragment (single DOM insertion)
+  const starsContainer = document.getElementById('stars');
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 35; i++) {
+    const star = document.createElement('div');
+    star.className = 'star' + (Math.random() > 0.75 ? ' star--big' : '');
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.setProperty('--dur', (3 + Math.random() * 5) + 's');
+    star.style.setProperty('--delay', (Math.random() * 5) + 's');
+    frag.appendChild(star);
+  }
+  starsContainer.appendChild(frag);
+
+  // Card scroll-in: entrance animation → settles into float
+  const cards = document.querySelectorAll('.service-card');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const i = Array.from(cards).indexOf(el);
+        const dir = i % 2 === 0 ? 'slideInLeft' : 'slideInRight';
+        el.style.animation = `${dir} 0.5s ${i * 0.12}s ease-out both`;
+        el.addEventListener('animationend', () => {
+          el.style.opacity = '1';
+          el.style.animation = `float 7s ${i * 1.1}s ease-in-out infinite`;
+        }, { once: true });
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  cards.forEach(card => {
+    card.style.opacity = '0';
+    observer.observe(card);
+  });
+
+  // Sparkle pool — 8 pre-created elements, recycled (zero DOM churn)
+  const POOL_SIZE = 8;
+  const CHARS = ['✦', '✧', '⬥', '★', '🧠'];
+  const COLORS = ['#ff00ff', '#00ffff', '#ffe600', '#ff2d95', '#00ff88'];
+  const pool = [];
+  let idx = 0;
+
+  for (let i = 0; i < POOL_SIZE; i++) {
+    const el = document.createElement('div');
+    el.className = 'sparkle';
+    document.body.appendChild(el);
+    pool.push(el);
+  }
+
+  let lastT = 0;
+  document.addEventListener('mousemove', (e) => {
+    const now = performance.now();
+    if (now - lastT < 120 || Math.random() > 0.5) return;
+    lastT = now;
+
+    const el = pool[idx];
+    idx = (idx + 1) % POOL_SIZE;
+
+    el.classList.remove('active');
+    el.textContent = CHARS[(Math.random() * CHARS.length) | 0];
+    el.style.left = e.clientX + 'px';
+    el.style.top = e.clientY + 'px';
+    el.style.color = COLORS[(Math.random() * COLORS.length) | 0];
+
+    void el.offsetWidth; // force reflow to restart animation
+    el.classList.add('active');
+  });
+</script>
+</body>
+</html>
